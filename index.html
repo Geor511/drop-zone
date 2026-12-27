@@ -867,4 +867,30 @@ check();setInterval(check,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
 </script>
+<script id="chat">
+(()=>{const DB='https://drop-zone-b2311-default-rtdb.firebaseio.com'; // адрес базы Firebase
+const app=document.getElementById('app'),el=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css||'';if(txt)e.textContent=txt;return e};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const open=el('button','position:absolute;right:12px;bottom:12px;z-index:15;font-size:22px','💬');
+const box=el('div','position:absolute;top:0;right:0;bottom:0;width:min(330px,100%);z-index:16;display:none;flex-direction:column;gap:6px;padding:8px;background:#0d0822f5;border-left:2px solid #00e5ff');
+const close=el('button','','✕ Чат'),list=el('div','flex:1;overflow:auto;min-height:0'),who=el('div','display:flex;gap:6px'),row=el('div','display:flex;gap:6px');
+const ava=el('select'),nick=el('input','flex:1;min-width:0'),msg=el('input','flex:1;min-width:0'),send=el('button','','➤');
+['😎','🐱','🦊','🐺','👾','🤖','🐼','🔥'].forEach(a=>ava.add(new Option(a,a)));
+nick.placeholder='Твой ник';nick.maxLength=16;msg.placeholder='Сообщение';msg.maxLength=200;
+nick.value=get('chatNick')||'';ava.value=get('chatAva')||'😎';
+who.append(ava,nick);row.append(msg,send);box.append(close,who,list,row);app.append(open,box);
+const all={};let es;
+function draw(){list.textContent='';Object.keys(all).sort().slice(-50).forEach(k=>{const m=all[k];if(!m)return;
+ const d=el('div','margin:6px 0;overflow-wrap:anywhere');d.append(el('b','color:#00e5ff',m.a+' '+m.n+': '),m.t);list.append(d)});list.scrollTop=list.scrollHeight}
+function on(e){const {path,data}=JSON.parse(e.data),k=path.slice(1);
+ if(!k){if(e.type=='put')for(const i in all)delete all[i];Object.assign(all,data||{})}else if(data)all[k]=data;else delete all[k];draw()}
+open.onclick=()=>{box.style.display='flex';if(!DB){list.textContent='Чат ещё не подключён.';return}
+ es=new EventSource(DB+'/chat.json?orderBy="$key"&limitToLast=50');es.addEventListener('put',on);es.addEventListener('patch',on)};
+close.onclick=()=>{box.style.display='none';if(es)es.close()};
+let last=0;
+async function post(){const n=nick.value.trim(),t=msg.value.trim();if(!DB||!n||!t||Date.now()-last<2000)return;last=Date.now();set('chatNick',n);set('chatAva',ava.value);
+ try{const r=await fetch(DB+'/chat.json',{method:'POST',body:JSON.stringify({n,a:ava.value,t,ts:{'.sv':'timestamp'}})});if(!r.ok)throw 0;msg.value=''}catch(e){msg.placeholder='Не отправилось';}}
+send.onclick=post;[nick,msg].forEach(i=>i.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')post()});
+})();
+</script>
 </body></html>
