@@ -141,7 +141,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.case)view(+d.case)
  else if(b.id=='back')show()
  else if(d.open)open(+d.open,d.fast)
- else if(d.buy){const i=+d.buy;if(pay(C[i][1])){S.cases[i]=(S.cases[i]||0)+1;save();$('#own').textContent=S.cases[i];beep(900,.1)}}
+ else if(d.buy){const i=+d.buy,n=Math.min(50,Math.max(1,+d.n||1));if(pay(C[i][1]*n)){S.cases[i]=(S.cases[i]||0)+n;save();$('#own').textContent=S.cases[i];beep(900,.1)}}
  else if(b.id=='all'){S.bal+=S.inv.reduce((a,s)=>a+s.v,0);S.inv=[];show()}
  else if(d.i){const i=+d.i;if(tab=='inv'){item(S.inv[i]);return}
   else if(pick.includes(i))pick=pick.filter(x=>x!=i);else if(pick.length<5&&(!pick.length||S.inv[pick[0]].r==S.inv[i].r))pick.push(i);show()}
@@ -944,7 +944,7 @@ function keys(){const rows=num?['1234567890','!?.,:;()-+']:ru?['ЙЦУКЕНГШ
 function press(c){if(c=='lang'){ru=!ru;num=false;keys()}else if(c=='num'){num=!num;keys()}else msg.value=c=='del'?msg.value.slice(0,-1):(msg.value+c).slice(0,200)}
 const all={};let es;
 // чат очищается в :00, :05, :10 и так далее
-const since=()=>Math.floor(Date.now()/300000)*300000;
+const since=()=>Math.floor((Date.now()+(window.dzOff||0))/300000)*300000;
 function draw(){list.textContent='';Object.keys(all).filter(k=>all[k]&&all[k].ts>=since()).sort().slice(-50).forEach(k=>{const m=all[k];if(!m)return;
  const d=el('div','display:flex;gap:8px;align-items:center;margin:4px 0;overflow-wrap:anywhere'),pic=el('span','flex:none;width:30px;height:30px'),text=el('div','min-width:0');
  const n=Number(m.a);pic.innerHTML=ava(Number.isInteger(n)&&n>=0&&n<AVA.length?n:0);pic.firstChild.style.cssText='width:30px;height:30px';
@@ -953,12 +953,12 @@ function on(e){const {path,data}=JSON.parse(e.data),k=path.slice(1);
  if(!k){if(e.type=='put')for(const i in all)delete all[i];Object.assign(all,data||{})}else if(data)all[k]=data;else delete all[k];draw()}
 let again;
 function connect(){if(es)es.close();
- es=new EventSource(DB+'/chat.json?orderBy="$key"&limitToLast=50');es.addEventListener('put',on);es.addEventListener('patch',on)}
+ es=new EventSource(DB+'/chat.json?orderBy="$key"&limitToLast=50');es.addEventListener('put',on);es.addEventListener('patch',on);es.onopen=()=>{msg.placeholder='Сообщение'};es.onerror=()=>{msg.placeholder='Нет связи с чатом'}}
 open.onclick=()=>{box.style.display='flex';keys();connect();draw();clearInterval(again);let shown=since();again=setInterval(()=>{if(since()!=shown){shown=since();draw();connect()}},1000)};
 close.onclick=()=>{box.style.display='none';clearInterval(again);if(es)es.close()};
 let last=0;
 send.onclick=async()=>{const t=msg.value.trim();if(!t||Date.now()-last<2000)return;last=Date.now();
- try{const r=await fetch(DB+'/chat.json',{method:'POST',body:JSON.stringify({n:String(S.nick||'Игрок').slice(0,16),a:String(S.av||0),t,ts:{'.sv':'timestamp'}})});if(!r.ok)throw 0;msg.value='';msg.placeholder='Сообщение'}catch(e){msg.value='';msg.placeholder='Не отправилось';}};
+ try{const r=await fetch(DB+'/chat.json',{method:'POST',body:JSON.stringify({n:String(S.nick||'Игрок').slice(0,16),a:String(S.av||0),t,ts:{'.sv':'timestamp'}})});if(!r.ok)throw r.status;msg.value='';msg.placeholder='Сообщение'}catch(e){msg.placeholder=e==401?'Нет доступа: проверь правила Firebase':'Не отправилось';msg.value=''}};
 })();
 </script>
 <script id="full">
@@ -980,4 +980,46 @@ d.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{
   q('#svx').onclick=()=>o.remove()}})();
 </script>
 <style>#tape .it{flex:0 0 230px;font-size:16px}#tape .it img{height:145px;width:100%;object-fit:contain}#tape .it svg{height:145px}#reel{padding:18px 0;border-color:#ffb020;box-shadow:0 0 24px #ffb02055}#reel::after{background:#ffc933;box-shadow:0 0 16px #ffc933}</style>
+<script>
+// окно покупки: количество от 1 до 50
+function buyWin(i){const c=C[i],o=document.createElement('div');o.id='qw';let n=1;
+ o.innerHTML=`<div class="qm"><div class="qh"><b>Покупка</b><button id="qx" aria-label="Закрыть">✕</button></div><div class="qc"><figure>${crate(i)}<figcaption>${c[0]} кейс</figcaption></figure><div class="qf"><label for="qn">Введите количество</label><div class="ql"><input id="qn" type="number" inputmode="numeric" min="1" max="50" value="1"><b id="qs"></b></div><div class="ql"><button id="ql" aria-label="Меньше">‹</button><div id="qt"><input id="qr" type="range" min="1" max="50" value="1" aria-label="Количество"></div><button id="qp" aria-label="Больше">›</button></div></div></div><button id="qb">Купить</button></div>`;
+ document.getElementById('app').append(o);const q=x=>o.querySelector(x);
+ const set=(v,typing)=>{n=Math.min(50,Math.max(1,Math.round(+v)||1));if(!typing)q('#qn').value=n;q('#qr').value=n;q('#qs').textContent=c[1]*n+' G'};set(1);
+ q('#qn').oninput=e=>set(e.target.value,e.target.value==='');q('#qn').onchange=()=>set(n);q('#qr').oninput=e=>set(e.target.value);
+ const t=q('#qt'),drag=e=>{const r=t.getBoundingClientRect(),turned=matchMedia('(orientation:portrait)').matches,k=turned?(e.clientY-r.top-14)/(r.height-28):(e.clientX-r.left-14)/(r.width-28);set(1+Math.min(1,Math.max(0,k))*49)};
+ t.onpointerdown=e=>{e.preventDefault();t.setPointerCapture(e.pointerId);drag(e)};t.onpointermove=e=>{if(t.hasPointerCapture(e.pointerId))drag(e)};
+ q('#ql').onclick=()=>set(n-1);q('#qp').onclick=()=>set(n+1);q('#qx').onclick=()=>o.remove();
+ q('#qb').onclick=()=>{o.remove();if(pay(c[1]*n)){S.cases[i]=(S.cases[i]||0)+n;save();const w=$('#own');if(w)w.textContent=S.cases[i];beep(900,.1)}}}
+const view3=view;view=i=>{view3(i);const b=$('#m [data-buy]');if(!b)return;b.removeAttribute('data-buy');b.id='qopen';b.textContent='🛒 Покупка: '+C[i][1]+' G';$('#m h2').after(b);b.onclick=()=>{if(!busy)buyWin(i)}};
+// Ножевой кейс: часть ножей и перчаток дороже
+(()=>{const K=C.findIndex(c=>c[0]=='Ножевой'),UP={'Керамбит':6000,'Бабочка':5900,'M9':5700,'Мотоперчатки':5600,'Спортперчатки':5500,'Перчатки':5800};
+ const r0=roll;roll=c=>{const s=r0(c);if(c===C[K]&&UP[s.w])s.v=Math.max(s.v,UP[s.w]);return s};
+ const v0=view;view=i=>{v0(i);if(i!=K)return;const list=[];C[K][3].forEach((p,r)=>{if(p)W[r].forEach(w=>list.push({r,w:w[0],g:w[1],n:C[K][4]%12,v:UP[w[0]]||R[r][2]}))});
+  const g=[...document.querySelectorAll('#m .grid')].pop();g.innerHTML=list.map((x,k)=>card(x,'data-look="'+k+'"','button')).join('');
+  g.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>look(list[+b.dataset.look],C[K]))}})();
+</script>
+<style>#qw{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center;padding:10px;overflow:auto}
+.qm{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:#232228;color:#fff;text-align:center;padding-bottom:14px}.qh{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:22px;text-transform:uppercase}
+.qc{overflow:auto;min-height:0;display:flex;flex-wrap:wrap;gap:14px;padding:14px;background:#2c2b31}.qc figure{margin:0 auto;width:170px;background:#47464d}.qc figure svg{width:100%;height:100px}.qc figcaption{background:#bd8f3f;padding:6px}
+.qf{flex:1 1 220px;text-align:left}.ql{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}#qn{width:84px;padding:10px;text-align:center;font-size:20px;background:#1d1c22;color:#fff;border:0}#qs{font-size:26px;color:#f5d9a0}#qt{flex:1;min-width:0;padding:8px 0;touch-action:none!important;cursor:pointer}#qr{width:100%;height:28px;display:block;pointer-events:none;accent-color:#fff}#qopen{display:block;margin:8px 0;padding:12px 24px;font-size:18px;background:#ffb52e;color:#201500;border:0}.ql button{min-width:42px;min-height:42px}
+#qb{flex:none;align-self:center;margin-top:10px;min-width:60%;padding:12px;font-size:22px;text-transform:uppercase;border:0;color:#fff;background:linear-gradient(#f2b956,#d98f3e)}</style>
+<script id="online">
+(()=>{const DB='https://drop-zone-b2311-default-rtdb.firebaseio.com';
+let id;try{id=localStorage.dzId}catch(e){}if(!id){id=Math.random().toString(36).slice(2,12);try{localStorage.dzId=id}catch(e){}}
+const NAMES={home:'Главная',inv:'Инвентарь',cases:'Кейсы',games:'Мини-игры',market:'Рынок',pass:'Задания'};
+async function ping(){if(document.hidden)return;try{const r=await fetch(DB+'/online/'+id+'.json',{method:'PUT',body:JSON.stringify({n:String(S.nick||'Игрок').slice(0,16),g:NAMES[tab]||'Играет',ts:{'.sv':'timestamp'}})});if(r.ok)window.dzOff=(await r.json()).ts-Date.now()}catch(e){}}
+ping();setInterval(ping,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)fetch(DB+'/online/'+id+'.json',{method:'DELETE',keepalive:true}).catch(()=>{});else ping()});
+// панель владельца: держать кнопку 💬 две секунды
+function panel(){const o=document.createElement('div');let token,timer;
+ o.style.cssText='position:absolute;inset:0;z-index:45;background:#070a10fa;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto';
+ o.innerHTML='<button id="ox">Закрыть</button><b>Кто онлайн (только для владельца)</b><input id="ok" placeholder="Web API Key из Firebase"><input id="oe" type="email" placeholder="Email"><input id="op" type="password" placeholder="Пароль"><button class="go" id="ogo">Войти</button><div id="ol"></div>';
+ document.getElementById('app').append(o);const q=x=>o.querySelector(x),out=q('#ol');try{q('#ok').value=localStorage.dzKey||''}catch(e){}
+ async function load(){try{const r=await fetch(DB+'/online.json?auth='+token);if(!r.ok)throw 0;const d=await r.json()||{},now=Date.now()+(window.dzOff||0),l=Object.values(d).filter(x=>x&&now-x.ts<90000);
+  out.textContent='';const h=document.createElement('p');h.textContent='Сейчас онлайн: '+l.length;out.append(h);l.forEach(x=>{const e=document.createElement('div');e.textContent='🟢 '+x.n+' · '+x.g;out.append(e)})}catch(e){out.textContent='Нет доступа. Проверь UID в правилах.'}}
+ q('#ogo').onclick=async()=>{const k=q('#ok').value.trim();out.textContent='Вхожу…';try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(k),{method:'POST',body:JSON.stringify({email:q('#oe').value.trim(),password:q('#op').value,returnSecureToken:true})});if(!r.ok)throw 0;token=(await r.json()).idToken;try{localStorage.dzKey=k}catch(e){}q('#op').value='';load();clearInterval(timer);timer=setInterval(load,15000)}catch(e){out.textContent='Не удалось войти: проверь ключ, email и пароль'}};
+ q('#ox').onclick=()=>{clearInterval(timer);o.remove()}}
+const c=[...document.querySelectorAll('#app>button')].find(b=>b.textContent=='💬');if(c){let h;c.addEventListener('pointerdown',()=>h=setTimeout(panel,2000));for(const e of['pointerup','pointerleave','pointercancel'])c.addEventListener(e,()=>clearTimeout(h))}})();
+</script>
 </body></html>
