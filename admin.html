@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дроп Зона: админ</title>
+<style>body{margin:0;padding:16px;background:#0d0822;color:#fff;font:16px sans-serif}input,button{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:8px;border:1px solid #00e5ff;background:#171033;color:#fff}div.r{padding:6px 0;border-bottom:1px solid #333;overflow-wrap:anywhere}</style>
+<form id="f"><input id="k" placeholder="Web API Key из Firebase" required><input id="e" type="email" placeholder="Почта" required><input id="p" type="password" placeholder="Пароль" required><button>Войти</button></form>
+<p id="s"></p><h3>Игроки</h3><div id="o"></div><h3>Чат</h3><div id="c"></div>
+<script>
+const DB='https://drop-zone-b2311-default-rtdb.firebaseio.com';let token,timer;
+try{k.value=localStorage.adminKey||''}catch(x){}
+const list=(box,rows)=>{box.textContent='';rows.forEach(t=>{const d=document.createElement('div');d.className='r';d.textContent=t;box.append(d)})};
+async function load(){
+ try{const r=await fetch(DB+'/online.json?auth='+token);
+  if(!r.ok){s.textContent=r.status==401?'Нет доступа: проверь правила и UID, или войди заново.':'Ошибка '+r.status;return}
+  const o=Object.values(await r.json()||{});list(o.length?window.o:window.o,o.map(x=>x.n+' — '+x.h));
+  const c=await(await fetch(DB+'/chat.json?orderBy="$key"&limitToLast=50')).json()||{};
+  list(window.c,Object.keys(c).sort().reverse().map(i=>c[i].n+': '+c[i].t));
+  s.textContent='Обновлено '+new Date().toLocaleTimeString('ru')}catch(x){s.textContent='Нет связи'}}
+f.onsubmit=async ev=>{ev.preventDefault();s.textContent='Вхожу…';
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+k.value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e.value.trim(),password:p.value,returnSecureToken:true})});
+ const j=await r.json();if(!r.ok){s.textContent='Не вошёл: '+j.error.message;return}
+ token=j.idToken;try{localStorage.adminKey=k.value.trim()}catch(x){}f.hidden=true;clearInterval(timer);load();timer=setInterval(load,10000)};
+</script>
