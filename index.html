@@ -887,9 +887,10 @@ function look(x,c){let k=0;const o=document.createElement('div');o.id='look';doc
 let id;try{id=localStorage.dzId}catch(e){}
 if(!id){id=Math.random().toString(36).slice(2,12);try{localStorage.dzId=id}catch(e){}}
 const url=DB+'/online/'+id+'.json';
-function ping(){if(document.hidden||!location.protocol.startsWith('http'))return;
- fetch(url,{method:'PUT',body:JSON.stringify({n:String(S.nick||'Игрок').slice(0,16),h:new Date().toLocaleTimeString('ru',{timeZone:'Asia/Almaty'})})}).catch(()=>{})}
-const leave=()=>{if(location.protocol.startsWith('http'))fetch(url,{method:'DELETE',keepalive:true}).catch(()=>{})};
+function put(mark,last){if(!location.protocol.startsWith('http'))return;
+ const h=mark+' '+new Date().toLocaleTimeString('ru',{timeZone:'Asia/Almaty',hour:'2-digit',minute:'2-digit'});
+ fetch(url,{method:'PUT',keepalive:last,body:JSON.stringify({n:String(S.nick||'Игрок').slice(0,16),h})}).catch(()=>{})}
+const ping=()=>{if(!document.hidden)put('🟢',false)},leave=()=>put('🔴',true);
 document.addEventListener('visibilitychange',()=>document.hidden?leave():ping());
 addEventListener('pagehide',leave);setInterval(ping,30000);ping();
 })();
@@ -997,6 +998,28 @@ set('Керамбит','M36 26Q68 2 96 40Q72 22 46 40z',
  'M36 26l10 14-20 14-9-13zM17 41Q4 42 5 52t12 8q12-2 10-12l-6 2q2 5-4 6t-7-4q0-5 7-6z',
  'M42 27Q66 11 88 33Q66 17 45 31zM29 38l3-2 8 11-3 2zM23 42l3-2 8 11-3 2zM48 36q15-11 31-4q-17-4-30 7z');
 for(const k in cache)delete cache[k];show();
+})();
+</script>
+<style>.avs{flex-wrap:wrap;justify-content:center}.avs button.on{outline:4px solid #ffcc33;outline-offset:2px}</style>
+<script id="avpick">
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-av],#pclose,#psave');if(!t)return;
+if(t.dataset.av!=null){S.av=+t.dataset.av;save()}else setTimeout(show)},true);
+</script>
+<script id="lazy">
+(()=>{
+if(typeof T3=='undefined'||!T3)return;
+const slow=pic,wait=new Map();let busy=false;
+const key=s=>s.w=='Агент'?'A'+s.n:s.w+s.n;
+function step(){
+ const first=wait.entries().next().value;
+ if(!first){busy=false;return}
+ const[ph,s]=first;wait.delete(ph);
+ try{const url=slow(s);document.querySelectorAll('img').forEach(i=>{if(i.getAttribute('src')===ph)i.src=url})}catch(e){console.error(e)}
+ setTimeout(step,16)}
+pic=s=>{const k=key(s);if(cache[k])return cache[k];
+ const ph="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='216'%3E%3C/svg%3E#"+encodeURIComponent(k);
+ wait.set(ph,{...s});if(!busy){busy=true;setTimeout(step,30)}
+ return ph};
 })();
 </script>
 </body></html>
