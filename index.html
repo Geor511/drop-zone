@@ -894,6 +894,45 @@ document.addEventListener('visibilitychange',()=>document.hidden?leave():ping())
 addEventListener('pagehide',leave);setInterval(ping,30000);ping();
 })();
 </script>
+<script id="autosave">
+(()=>{const keep=()=>{try{save()}catch(e){}};setInterval(keep,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});addEventListener('pagehide',keep);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
+</script>
+<script id="avatars">
+(()=>{
+// фон, кожа, одежда, головной убор, цвет убора, аксессуар
+const L=[['#3f7fd0','#f0bd93','#56708f','helm','#dfe8f2','scarf'],['#2f5d46','#c98f66','#3d5236','hood','#4c6b41','scar'],
+['#c04f86','#f5c7a4','#2c3150','hair','#d8452f','headset'],['#1b6f86','#8a5a3c','#22485c','cap','#14a3a8','glasses'],
+['#b9772b','#e8ad7f','#7a5a33','wrap','#d9b36c','stubble'],['#512f8c','#f0c3a0','#232038','hair','#3fd8e8','visor'],
+['#a33a3a','#b97b52','#e9edf0','cap','#f4f4f4','cross'],['#56606e','#eab690','#2b2f36','helm','#59633f','paint'],
+['#8a6a18','#f2c9a2','#3a2b55','cap','#243a78','headset'],['#1d2340','#a66f4b','#4a2430','hair','#e8e4f0','glasses']];
+const art=(a,i)=>{const[bg,sk,cl,hat,hc,ex]=a,g=(n,c)=>`<radialGradient id="a${i}${n}" cx=".35" cy=".28" r=".85"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".28" stop-color="${c}"/><stop offset=".65" stop-color="${c}"/><stop offset="1" stop-color="#05030c"/></radialGradient>`,f=n=>`url(#a${i}${n})`,
+el=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`,p=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`,ln=(d,c,w)=>p(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round"`);
+let s=`<defs>${g('b',bg)}${g('s',sk)}${g('c',cl)}${g('h',hc)}</defs><rect width="100" height="100" fill="${f('b')}"/>`+el(54,96,40,18,'#0006')+p('M10 100Q14 72 50 70Q86 72 90 100Z',f('c'));
+if(hat=='hood')s+=p('M18 78Q8 10 50 9Q92 10 82 78Z',f('h'));
+if(hat=='hair')s+=p('M21 76Q10 14 50 13Q90 14 79 76Z',f('h'));
+s+=p('M41 62h18v14q-9 6-18 0z',sk)+el(50,68,10,4,'#0005')+el(50,47,23,26,f('s'));
+for(const x of[41,59])s+=el(x,47,5.5,3.8,'#fff')+el(x+.5,47.3,2.8,3,'#2a1c18')+el(x-.5,46,1,1,'#fff')+ln(`M${x-6} 40q6-3 12 0`,'#2a1c18',2.2);
+s+=ln('M50 49q-2 8 1 9',"#0004",1.6)+ln('M43 63q7 4 14 0','#6a2a2a',2);
+if(hat=='helm')s+=p('M22 44Q20 11 50 11Q80 11 78 44Q64 33 50 34Q36 33 22 44Z',f('h'))+ln('M25 40Q50 27 75 40','#0007',3);
+if(hat=='cap')s+=p('M26 37Q26 14 50 14Q74 14 74 37Z',f('h'))+p('M24 37q26-9 52 0q-4 6-26 3q-22 3-26-3z',f('h'));
+if(hat=='hair')s+=p('M26 42Q24 17 52 18Q76 20 75 44Q64 40 58 28Q46 40 26 42Z',f('h'));
+if(hat=='wrap')s+=p('M25 40Q24 12 50 13Q76 12 75 40Q50 27 25 40Z',f('h'))+p('M27 55q23 9 46 0q0 20-23 23q-23-3-23-23z',f('h'));
+if(ex=='scarf')s+=p('M28 68q22 14 44 0l4 12q-26 14-52 0z',f('b'));
+if(ex=='scar')s+=ln('M62 52l7 9','#8a3b30',1.8);
+if(ex=='headset')s+=ln('M26 47Q25 14 50 14Q75 14 74 47','#15131f',3.5)+el(26,50,5,9,'#15131f')+el(74,50,5,9,'#15131f')+ln('M74 55q-3 12-16 11','#15131f',2);
+if(ex=='glasses'||ex=='visor')s+=p(ex=='visor'?'M27 42h46l-4 11H31z':'M32 42h16v10H34zM52 42h16l-2 10H52z',ex=='visor'?'#3ff0ff88':'#bfe6ff55','stroke="#14121d" stroke-width="2"')+ln('M36 44l5 0','#fff',1.5);
+if(ex=='stubble')s+=p('M36 60q14 16 28 0q-3 15-14 15t-14-15z','#3a241866');
+if(ex=='cross')s+=p('M46 19h8v5h5v8h-5v5h-8v-5h-5v-8h5z','#d8303c');
+if(ex=='paint')s+=ln('M31 54l9 3M69 54l-9 3','#2f3d24',4);
+return s};
+AVA.length=L.length;L.forEach((x,i)=>{if(AVA[i]===undefined)AVA[i]=i});
+ava=k=>{const i=L[k]?+k:0;return `<svg class="ava" viewBox="0 0 100 100">${art(L[i],i)}</svg>`};
+if(!(S.av<L.length)){S.av=0;save()}
+show();
+})();
+</script>
 <script id="chat">
 (()=>{const DB='https://drop-zone-b2311-default-rtdb.firebaseio.com';
 const app=document.getElementById('app'),el=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css||'';if(txt)e.textContent=txt;return e};
@@ -910,13 +949,13 @@ function keys(){const rows=num?['1234567890','!?.,:;()-+']:ru?['ЙЦУКЕНГШ
  rows.forEach(r=>line([...r].map(c=>[c.toLowerCase(),c.toLowerCase()])));
  line([[ru?'EN':'РУ','lang',60],[num?'АБВ':'123','num',60],['пробел',' ',200],['⌫','del',70]])}
 function press(c){if(c=='lang'){ru=!ru;num=false;keys()}else if(c=='num'){num=!num;keys()}else msg.value=c=='del'?msg.value.slice(0,-1):(msg.value+c).slice(0,200)}
-const all={};let es;
-function draw(){list.textContent='';Object.keys(all).sort().slice(-50).forEach(k=>{const m=all[k];if(!m)return;
+const all={};let es,old=null;
+function draw(){list.textContent='';Object.keys(all).sort().slice(-50).forEach(k=>{const m=all[k];if(!m||(old&&old.has(k)))return;
  const d=el('div','display:flex;gap:8px;align-items:center;margin:4px 0;overflow-wrap:anywhere'),pic=el('span','flex:none;width:30px;height:30px'),text=el('div','min-width:0');
  const n=Number(m.a);pic.innerHTML=ava(Number.isInteger(n)&&n>=0&&n<AVA.length?n:0);pic.firstChild.style.cssText='width:30px;height:30px';
  text.append(el('b','color:#00e5ff',m.n+': '),String(m.t));d.append(pic,text);list.append(d)});list.scrollTop=list.scrollHeight}
 function on(e){const {path,data}=JSON.parse(e.data),k=path.slice(1);
- if(!k){if(e.type=='put')for(const i in all)delete all[i];Object.assign(all,data||{})}else if(data)all[k]=data;else delete all[k];draw()}
+ if(!k){if(e.type=='put')for(const i in all)delete all[i];Object.assign(all,data||{});if(!old)old=new Set(Object.keys(all))}else if(data)all[k]=data;else delete all[k];draw()}
 open.onclick=()=>{box.style.display='flex';keys();if(es)es.close();
  es=new EventSource(DB+'/chat.json?orderBy="$key"&limitToLast=50');es.addEventListener('put',on);es.addEventListener('patch',on)};
 close.onclick=()=>{box.style.display='none';if(es)es.close()};
@@ -928,5 +967,36 @@ send.onclick=async()=>{const t=msg.value.trim();if(!t||Date.now()-last<2000)retu
 <script id="full">
 document.addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen||!matchMedia('(pointer:coarse)').matches)return;
 d.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
+</script>
+<script id="guns">
+(()=>{
+const R=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}z`,row=(x,y,w,h,n,s)=>Array.from({length:n},(_,i)=>R(x+i*s,y,w,h)).join('');
+const set=(k,body,dark,det)=>{if(G[k]){G[k]=[body,dark];D[k]=det}};
+set('AK-47','M3 27L24 22h6v11h-6L7 42H3zM30 21h32v13H30zM62 23h17v8H62z',
+ 'M36 34h8l-4 15h-7zM50 34h10q1 12 11 18l-6 5Q52 48 50 34zM79 25h15v3H79zM89 17h3v8h-3zM62 20h15v2H62zM43 17h12v4H43z'+R(92,24,5,5),
+ row(64,25,3,4,3,5)+row(32,23,2,2,3,5)+R(46,29,14,1)+R(3,29,2,11)+'M53 37q2 9 10 15l-1 1q-8-7-10-16zM57 37q2 7 9 12l-1 1q-7-5-9-13z');
+set('M4A1','M31 22h27v12H31zM58 23h19v10H58z',
+ 'M3 24h24v3h4v4H18l-4 12H3zM37 34h8l-4 15h-7zM50 34h9l4 17h-8zM77 26h17v3H77zM78 18h3v8h-3zM34 18h38v4H34zM42 13h12v2H42zM43 15h3v3h-3zM50 15h3v3h-3zM68 33h4v9h-4z'+R(93,25,5,5),
+ row(36,18,2,2,8,4)+row(61,25,2,6,4,4)+R(33,25,9,2)+R(46,28,4,2)+R(5,28,2,12)+row(52,39,6,1,3,4));
+set('AWP','M4 28L22 25h8l6-4h42v13H60l-7 9H42l3-11H33L24 46H4z',
+ 'M32 8h32v9H32zM28 9h5v7h-5zM64 7h6v11h-6zM39 17h3v5h-3zM55 17h3v5h-3zM60 34h9v11h-9zM78 26h19v4H78zM95 24h4v8h-4z'+R(72,34,3,14),
+ 'M12 33h10v6H12z'+R(34,10,28,1)+R(46,5,6,3)+row(80,27,2,2,4,4)+R(40,25,20,1)+R(61,36,7,1)+R(4,29,2,16)+'M74 48l-5 6h2l4-5 4 5h2l-5-6z');
+set('Deagle','M16 17h64l6 8v8H58l-4 6H38l-6 17H18l8-25-10-3z',
+ 'M40 39h14q4 5-2 11H36v-3h13q3-3 1-5H40zM18 13h5v4h-5zM76 14h4v3h-4zM26 17h54v2H26zM44 39h3q-2 4 0 7h-3q-3-3 0-7z',
+ row(20,21,2,8,5,4)+R(52,23,22,4)+R(44,30,30,1)+row(23,40,7,1,5,3)+R(79,27,6,2));
+set('Glock','M20 18h60v12H56l-3 5H40l-5 19H22l5-22-7-3z',
+ 'M41 35h13q3 5-2 10H38v-3h12q2-2 1-4H41zM23 15h4v3h-4zM74 15h3v3h-3zM80 21h4v5h-4zM45 35h3q-2 3 0 6h-3q-3-3 0-6z',
+ row(24,20,2,7,5,4)+R(48,21,14,3)+R(20,30,60,1)+row(27,38,6,1,5,3)+row(64,31,3,2,3,4));
+set('USP','M12 19h52v12H45l-3 5H30l-4 19H13l5-22-6-3z',
+ 'M64 19h30v10H64zM31 36h12q3 5-2 10H28v-3h11q2-2 1-4H31zM15 15h4v4h-4zM58 16h3v3h-3zM34 36h3q-2 3 0 6h-3q-3-3 0-6z',
+ row(16,21,2,7,4,4)+R(36,22,14,3)+R(66,20,2,8)+R(90,20,2,8)+row(18,39,6,1,5,3));
+set('P90','M8 22h70l10 10-12 8H62q-2 16-20 14-8-6-2-16H28l-6 14H10z',
+ 'M24 14h56v8H24zM88 30h9v5h-9zM40 30q12-2 11 9-11 7-11-9zM28 10h5v4h-5zM70 10h5v4h-5z',
+ row(27,16,3,4,12,4)+R(10,25,2,24)+R(56,28,16,2)+row(16,43,5,1,3,3)+R(66,34,6,3));
+set('Керамбит','M36 26Q68 2 96 40Q72 22 46 40z',
+ 'M36 26l10 14-20 14-9-13zM17 41Q4 42 5 52t12 8q12-2 10-12l-6 2q2 5-4 6t-7-4q0-5 7-6z',
+ 'M42 27Q66 11 88 33Q66 17 45 31zM29 38l3-2 8 11-3 2zM23 42l3-2 8 11-3 2zM48 36q15-11 31-4q-17-4-30 7z');
+for(const k in cache)delete cache[k];show();
+})();
 </script>
 </body></html>
