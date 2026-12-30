@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@2.15.7/dist/browser.min.js"></script>
+<script>if(window.vkBridge)vkBridge.send('VKWebAppInit').catch(()=>{});</script>
 <title>Дроп Зона: симулятор кейсов</title>
 <meta name="claude:search" content="Симулятор открытия кейсов с рулеткой, инвентарём и контрактами на виртуальные Gold. Игрок открывает кейсы, собирает скины оружия и продаёт их.">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
@@ -964,7 +966,7 @@ open.onclick=()=>{box.style.display='flex';keys();if(es)es.close();
  es=new EventSource(DB+'/chat.json?orderBy="$key"&limitToLast=50');es.addEventListener('put',on);es.addEventListener('patch',on)};
 close.onclick=()=>{box.style.display='none';if(es)es.close()};
 let last=0;
-send.onclick=async()=>{const t=msg.value.trim();if(!t||Date.now()-last<2000)return;last=Date.now();
+send.onclick=async()=>{const t=msg.value.trim();if(!t||Date.now()-last<2000)return;if(/https?:|www\.|t\.me|\.(ru|com|io|net|kz)(?![a-zа-я])/i.test(t)){msg.value='';msg.placeholder='Ссылки нельзя';return}last=Date.now();
  try{const r=await fetch(DB+'/chat.json',{method:'POST',body:JSON.stringify({n:String(S.nick||'Игрок').slice(0,16),a:String(S.av||0),t,ts:{'.sv':'timestamp'}})});if(!r.ok)throw 0;msg.value='';msg.placeholder='Сообщение'}catch(e){msg.value='';msg.placeholder='Не отправилось';}};
 })();
 </script>
